@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapila Traders | Appliance Repair & Spare Parts in Uttam Nagar</title>
+<link rel="icon" type="image/png" sizes="48x48" href="images/kt-48.png">
+<link rel="apple-touch-icon" href="images/kt-180.png">
+<link rel="preload" href="images/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<body id="home">
+<div class="bar"><div class="wrap"><a href="tel:+919910985547"><i data-icon="phone"></i> +91 99109 85547</a><a href="#location"><i data-icon="pin"></i> Uttam Nagar, New Delhi</a><span><i data-icon="clock"></i> Open daily, 10 AM – 9 PM</span></div></div>
+<header class="wrap"><a class="logo" href="index.html"><img src="images/kt-180.png" width="46" height="46" alt=""><span>Kapila <em>Traders</em></span></a>
+<nav id="links"><a href="#home">Home</a><a href="#about">About Us</a><a href="#services">Services</a><a href="#parts">Spare Parts</a><a href="#location">Contact Us</a></nav>
+<button data-book="">Book a Visit ↗</button><button id="menu" aria-label="Toggle navigation" aria-expanded="false">☰</button></header>
+<main>
+<section class="hero"><div id="photo"></div><div class="wrap">
+<small>Home appliance care · Uttam Nagar</small>
+<h1 id="headline">Home appliance<br><strong>repair & service</strong></h1>
+<p id="intro">Book a home visit in Delhi or find the right spare part at our Uttam Nagar shop.</p>
+<div class="actions"><button data-book="">Book a Repair ↗</button><a class="outline" href="tel:+919910985547"><i data-icon="phone"></i> Call Now</a></div>
+
+</div></section>
+<section class="wrap block" id="services"><small>Our services</small><h2>What can we fix for you?</h2><div class="grid" id="cards"></div></section>
+<section class="light" id="about"><div class="wrap block split"><img src="images/compressor.jpg" alt="Inspecting a compressor at the shop"><div><small>About us</small><h2>Kapila Traders</h2><p>Visit our shop near Metro Pillar 683 for appliance parts and repair enquiries. Bring the old part or share a photo of its label so we can check the fit for your model.</p><p>For a home visit, tell us your neighbourhood and what’s going wrong. We’ll discuss availability and charges with you.</p><a class="btn" href="https://wa.me/919910985547">Chat on WhatsApp ↗</a></div></div></section>
+<section class="wrap block" id="parts"><small>Spare parts</small><h2>Check part availability</h2><div class="grid" id="products"></div></section>
+<section id="location"><div class="wrap block split"><div><small>Contact us</small><h2>Visit our shop</h2><p id="address"></p><p>Daily, 10 AM – 9 PM</p><p><a href="tel:+919910985547">+91 99109 85547</a> · <a href="tel:+919582816032">+91 95828 16032</a></p><p class="shop-links"><a class="shop-email" href="mailto:kapilatraders980@gmail.com">kapilatraders980@gmail.com</a><a href="https://kapilatraders.space/">kapilatraders.space ↗</a></p><a id="map" class="btn">Get Directions ↗</a></div><iframe loading="lazy" title="Shop location"></iframe></div></section>
+</main><footer class="wrap">© Kapila Traders <a href="#home">Back to top ↑</a></footer>
+<div class="mobile-bar"><a href="tel:+919910985547"><i data-icon="phone"></i> Call shop</a><button data-book="">Book a Visit ↗</button></div><dialog><form method="dialog"><button type="button" id="closeForm" aria-label="Close">×</button><small>Kapila Traders</small><h2>Request a service</h2>
+<label>Appliance<select id="appliance"></select></label>
+<label>Your name<input maxlength="80" name="customer" required pattern=".*\S.*" autocomplete="name"></label>
+<label hidden id="callback">Mobile number<input type="tel" name="phone" autocomplete="tel-national" inputmode="numeric" placeholder="10-digit Indian number" maxlength="10" pattern="[6-9][0-9]{9}"></label>
+<label>Area or locality<input maxlength="100" name="area" required pattern=".*\S.*"></label>
+<label>What’s wrong?<textarea maxlength="600" name="issue" required></textarea></label>
+<p id="notice">Send the WhatsApp message to request a visit. Wait for the shop to confirm.</p><p role="status" id="receipt"></p><button hidden id="saveRequest">Send request</button><button type="button" id="chatRequest">Continue to WhatsApp ↗</button></form></dialog>
+<script src="business-config.js"></script><script src="app.js"></script></body></html>

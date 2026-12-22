@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+*.sqlite*
+*.db
+*.db-*
+*.log
+*.tgz
+/*.png
+.vercel/
+.DS_Store
+Thumbs.db

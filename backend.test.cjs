@@ -1,0 +1,38 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const {once}=require('node:events')
+const {openStore,createApp}=require('./server.cjs')
+
+test('private storage, validation, rate limits and public files',async t=>{
+ const db=openStore(':memory:')
+ const server=createApp(db).listen(0,'127.0.0.1')
+ await once(server,'listening')
+ t.after(()=>{server.close();db.close()})
+ const url='http://127.0.0.1:'+server.address().port
+ const home=await fetch(url)
+ assert.equal(home.status,200)
+ assert.ok(home.headers.get('content-security-policy'))
+ assert.equal(home.headers.get('content-encoding'),'gzip')
+ for(const file of ['server.cjs','package.json','requests.sqlite','api/bookings','.env']){
+   assert.equal((await fetch(url+'/'+file)).status,404)
+ }
+ const data={customer:"Test O'Neil",area:'Demo',appliance:'Air Conditioner',phone:'9000000000',issue:'Test only'}
+ const send=(changes={},origin=url)=>fetch(url+'/api/bookings',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({...data,...changes})})
+ assert.equal((await send({},'https://example.org')).status,403)
+ assert.equal((await send({phone:'123'})).status,400)
+ assert.equal((await send({appliance:'Other'})).status,400)
+ assert.equal((await send({issue:' '.repeat(10)})).status,400)
+ assert.equal((await send({issue:'x'.repeat(9000)})).status,413)
+ const first=await send()
+ assert.equal(first.status,201)
+ const result=await first.json()
+ assert.ok(result.id)
+ assert.deepEqual(await (await send()).json(),result)
+ for(let i=0;i<3;i++)await send()
+ assert.equal((await send()).status,429)
+ assert.equal(db.prepare('select count(*) as n from requests').get().n,1)
+ const start=Date.now()
+ const responses=await Promise.all(Array.from({length:40},(_,i)=>fetch(url+(i%2?'/app.js':'/services.html')).then(r=>r.text())))
+ assert.ok(responses.every(text=>text.length>1000))
+ console.log('40 concurrent local reads in',Date.now()-start,'ms')
+})
