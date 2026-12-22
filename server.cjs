@@ -36,7 +36,7 @@ function createApp(db) {
     strictTransportSecurity:process.env.NODE_ENV==='production'?{}:false
   }))
   app.use('/api', (req,res,next)=>{res.set('Cache-Control','no-store');next()})
-  app.get('/api/health',(req,res)=>res.json({ok:true}))
+  app.get('/api/health',(req,res)=>res.json({ok:true,bookings:true}))
   app.post('/api/bookings',
     rateLimit({windowMs:600000,limit:10,standardHeaders:'draft-7',legacyHeaders:false,
       handler:(req,res)=>res.status(429).json({error:'Too many requests. Please wait or call the shop.'})}),

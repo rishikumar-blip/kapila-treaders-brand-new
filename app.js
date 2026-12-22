@@ -125,7 +125,9 @@ const phone=form.elements.phone
 let pending=false
 if(location.protocol!=='file:'){
  fetch('/api/health',{signal:AbortSignal.timeout(4000)}).then(async response=>{
-   if(!response.ok||!(await response.json()).ok)return
+   if(!response.ok)return
+   const status=await response.json()
+   if(!status.ok||status.bookings!==true)return
    $('#callback').hidden=save.hidden=false
    phone.required=true
    $('#notice').textContent='Send request saves your details for a callback. Or use WhatsApp directly. The shop will confirm the time.'
