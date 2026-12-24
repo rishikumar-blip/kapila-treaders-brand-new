@@ -44,6 +44,13 @@ function page(id,body,title=pages[id],photo='shop'){
  let html=template.replace(/<main>[\s\S]*?<\/footer>/,'<main>'+banner+body+'</main>'+footer)
  .replace(/<nav.*?<\/nav>/,'<nav id="links">'+nav+'</nav>').replaceAll('href="#home"><b>','href="index.html"><b>').replace('#location','contact.html')
  if(id!=='index')html=html.replace(/<title>.*?<\/title>/,'<title>'+title+' | Kapila Traders, Uttam Nagar</title>')
+ // Keep each animation's keyframes isolated inside its own shadow root.
+ const keys=['index','services'].includes(id)?details.map(row=>row[0]):scene?[scene]:[]
+ const artwork=keys.map(key=>{
+   const svg=fs.readFileSync('images/'+key+'.svg','utf8').replace('@media(prefers-reduced-motion:no-preference)','@media all')
+   return '<template id="scene-'+key+'">'+svg+'</template>'
+ }).join('')
+ html=html.replace('<script src="business-config.js">',artwork+'<script src="business-config.js">')
  fs.writeFileSync(id+'.html',html)
 }
 const quick=`<aside class="wrap quick" aria-label="Shop shortcuts">

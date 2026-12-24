@@ -104,8 +104,8 @@ if($('#headline')){
    document.querySelectorAll('.hero [data-book],.mobile-bar button').forEach(b=>b.dataset.book=services[service][1])
 
    if(!motion.matches)for(const el of [$('#headline'),$('#intro')]){
-     el.getAnimations().forEach(a=>a.cancel())
-     el.animate([{opacity:.25,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:520,easing:'ease-out'})
+     el.getAnimations?.().forEach(a=>a.cancel())
+     el.animate?.([{opacity:.25,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:520,easing:'ease-out'})
    }
  }
  show(0)
@@ -177,17 +177,17 @@ if($('.visits')){
  const frames=[...document.querySelectorAll('.visit-art a')]
  let currentVisit=0
  rotateBanner(()=>{
-   if($('.visit-art').contains(document.activeElement))return
+   if($('.visit-art').contains(document.activeElement)&&document.activeElement.matches(':focus-visible'))return
    currentVisit=(currentVisit+1)%frames.length
    frames.forEach((a,i)=>a.hidden=i!==currentVisit)
    const heading=$('.visit-copy h1 span')
    heading.textContent=frames[currentVisit].dataset.name
-   heading.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:400,easing:'ease-out'})
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)heading.animate?.([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:400,easing:'ease-out'})
  })
 }
 
 
-if($('.hero')){
+if($('.hero') && 'IntersectionObserver' in window){
  const bar=$('.mobile-bar')
  const watch=new IntersectionObserver(([entry])=>{
    bar.classList.toggle('offscreen',entry.isIntersecting)
@@ -203,8 +203,57 @@ document.addEventListener('keydown',event=>{
 })
 
 function rotateBanner(advance){
- const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+
  setInterval(()=>{
-   if(!reduced.matches&&!document.hidden&&!$('dialog').open)advance()
+   if(!document.hidden&&!$('dialog').open)advance()
  },3000)
 }
+
+// Render moving parts directly in the page, including on phones that freeze SVG images.
+function mountTechnicians(){
+ const scenes=[...document.querySelectorAll('template[id^="scene-"]')]
+ if(!scenes.length||!Element.prototype.attachShadow)return
+ const preference=matchMedia('(prefers-reduced-motion: reduce)')
+ const hosts=[]
+ for(const scene of scenes){
+   const key=scene.id.slice(6)
+   const card=document.querySelector('#cards a[href="'+key+'.html"] .repair-art')
+   const banner=document.querySelector('.illustrated .wrap')
+   if(!card&&!banner)continue
+   const host=document.createElement('div')
+   host.className=card?'repair-art moving-art':'banner-art moving-art'
+   host.setAttribute('aria-hidden','true')
+   const root=host.attachShadow({mode:'open'})
+   root.append(scene.content.cloneNode(true))
+   const style=document.createElement('style')
+   style.textContent='svg{display:block;width:100%;height:100%}:host(.still) *{animation:none!important}'
+   root.append(style)
+   if(card)card.replaceWith(host)
+   else{banner.style.backgroundImage='none';banner.append(host)}
+   hosts.push(host)
+ }
+ if(!hosts.length)return
+ const button=document.createElement('button')
+ button.className='motion-choice'
+ const target=document.querySelector('#cards')||document.querySelector('.illustrated')
+ target.before(button)
+ if(target.classList.contains('illustrated'))target.after(button)
+ function update(play){
+   hosts.forEach(host=>host.classList.toggle('still',!play))
+   button.hidden=!preference.matches
+   button.textContent=play?'Pause animations':'Play animations'
+ }
+ function reset(){
+   let allowed=false
+   try{allowed=sessionStorage.getItem('kt-motion')==='play'}catch{}
+   update(!preference.matches||allowed)
+ }
+ button.onclick=()=>{
+   const play=hosts[0].classList.contains('still')
+   try{sessionStorage.setItem('kt-motion',play?'play':'pause')}catch{}
+   update(play)
+ }
+ preference.addEventListener?.('change',reset)
+ reset()
+}
+mountTechnicians()

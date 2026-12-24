@@ -63,7 +63,7 @@ async function test(){
  if(innerWidth<680){q('#menu').click();if(!q('nav.open'))throw Error('menu');q('#menu').click()}
  if(q('.illustrated')){
  const photos=[...document.querySelectorAll('.repair-photo')]
- if(photos.length!==2||photos.some(img=>!img.naturalWidth)||!getComputedStyle(q('.illustrated .wrap')).backgroundImage.includes('.svg'))throw Error('repair images')
+ if(photos.length!==2||photos.some(img=>!img.naturalWidth)||!q('.banner-art')?.shadowRoot.querySelector('.grip'))throw Error('repair images')
  }
  if(q('.controls,.visit-controls,#dots,#homePlay'))throw Error('controls')
  if(q('#photo')&&!q('#photo img.active').naturalWidth)throw Error('home photo')
@@ -115,6 +115,29 @@ async function test(){
  })()`,awaitPromise:true})
  if(!submit.result.value||db.prepare('select count(*) as n from requests').get().n!==1)throw Error('booking submission')
  console.log('Browser booking saved')
+ await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true})
+ for(const [file,mode] of [['index.html','reduce'],['services.html','no-preference']]){
+   await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:mode}]})
+   await call('Page.navigate',{url:base+file})
+   await wait(900)
+   const r=await call('Runtime.evaluate',{awaitPromise:true,returnByValue:true,expression:`(async()=>{
+     const hosts=Array.from(document.querySelectorAll('.moving-art'))
+     const slide=()=>document.querySelector('#photo .active,.visit-art a:not([hidden]) img').src
+     const start=slide()
+     const sample=()=>hosts.map(h=>getComputedStyle(h.shadowRoot.querySelector('.grip')).transform)
+     if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+       if(!hosts.every(h=>h.classList.contains('still')))throw Error('motion setting')
+       document.querySelector('.motion-choice').click()
+     }
+     const first=sample()
+     await new Promise(resolve=>setTimeout(resolve,550))
+     const moved=sample().filter((x,i)=>x!==first[i]).length
+     await new Promise(resolve=>setTimeout(resolve,2650))
+     return {moved,changed:start!==slide()}
+   })()`})
+   console.log(file,mode,r.result.value||r.result.description)
+   if(r.result.value?.moved!==4||!r.result.value?.changed)process.exitCode=1
+ }
  ws.close()
 }
 test().finally(()=>{edge.kill();server.close();db.close()})

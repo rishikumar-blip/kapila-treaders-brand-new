@@ -376,3 +376,9 @@ dialog input,dialog textarea,dialog select{background:#f4f9f8;border-color:#ccdf
 @media(prefers-reduced-motion:no-preference){#photo img{transition:opacity .48s ease-in-out}}
 @media(min-width:681px){#headline{font-size:min(4.55vw,63px)}}
 @media(max-width:680px){#headline{font-size:min(9.1vw,50px)}}
+.illustrated .wrap{position:relative}
+.banner-art{position:absolute;right:0;top:50%;transform:translateY(-50%);width:46%;aspect-ratio:3/2;pointer-events:none}
+#cards .moving-art{aspect-ratio:3/2}
+.motion-choice{display:block;margin:16px auto;font-size:14px;padding:10px 16px}
+@media(max-width:680px){.banner-art{width:min(100%,440px);top:auto;bottom:0;right:50%;transform:translateX(50%)}}
+@media(prefers-reduced-motion:reduce){#photo img,#photo img.active,.visit-art a{animation:none!important;transition:none!important}}
